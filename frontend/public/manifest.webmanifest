@@ -1,0 +1,15 @@
+{
+  "name": "O'quv Markaz LMS",
+  "short_name": "O'quv Markaz",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#e3e8f7",
+  "theme_color": "#3346c7",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

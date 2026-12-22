@@ -1,0 +1,46 @@
+{
+  "name": "oquv-markaz-desktop",
+  "version": "1.0.0",
+  "description": "O'quv markaz boshqaruv tizimi — Windows va macOS uchun rasmiy ilova",
+  "main": "main.js",
+  "author": "O'quv Markaz LMS",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis",
+    "dist:mac": "electron-builder --mac dmg"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "uz.oquvmarkaz.desktop",
+    "productName": "Oquv Markaz",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "offline.html",
+      "assets/**/*"
+    ],
+    "win": {
+      "target": ["nsis"],
+      "icon": "assets/icon.png",
+      "artifactName": "Oquv-Markaz-Setup.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "mac": {
+      "target": ["dmg"],
+      "icon": "assets/icon.png",
+      "category": "public.app-category.education",
+      "artifactName": "Oquv-Markaz.dmg"
+    }
+  }
+}

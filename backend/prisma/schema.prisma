@@ -1,0 +1,438 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  DIRECTOR
+  ADMIN
+  TEACHER
+}
+
+enum SalaryMethod {
+  FIXED
+  PERCENT
+  PER_LESSON
+}
+
+enum LeadStatus {
+  NEW
+  CALLED
+  TRIAL
+  ENROLLED
+  REJECTED
+}
+
+enum StudentStatus {
+  ACTIVE
+  FROZEN
+  LEFT
+  GRADUATED
+}
+
+enum GroupStatus {
+  ACTIVE
+  COMPLETED
+  ARCHIVED
+}
+
+enum DiscountType {
+  NONE
+  PERCENT
+  AMOUNT
+}
+
+enum LessonStatus {
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+  RESCHEDULED
+}
+
+enum AttendanceStatus {
+  PRESENT
+  LATE
+  ABSENT
+  EXCUSED
+}
+
+enum PaymentMethod {
+  CASH
+  CARD
+  BANK
+}
+
+enum AccountType {
+  CASH
+  CARD
+  BANK
+}
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+  TRANSFER
+}
+
+enum SalaryStatus {
+  PENDING
+  PARTIAL
+  PAID
+}
+
+enum NotificationChannel {
+  TELEGRAM
+  SMS
+}
+
+enum NotificationType {
+  ATTENDANCE
+  DEBT
+  REMINDER
+  LESSON_CANCELLED
+  BROADCAST
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+model User {
+  id             Int           @id @default(autoincrement())
+  fullName       String
+  login          String        @unique
+  phone          String?
+  passwordHash   String
+  role           Role          @default(TEACHER)
+  isActive       Boolean       @default(true)
+  failedAttempts Int           @default(0)
+  lockedUntil    DateTime?
+  salaryMethod   SalaryMethod  @default(FIXED)
+  salaryRate     Int           @default(0)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  groups           Group[]
+  receivedPayments Payment[]     @relation("PaymentReceiver")
+  voidedPayments   Payment[]     @relation("PaymentVoider")
+  transactions     Transaction[]
+  cashClosings     CashClosing[]
+  salaries         Salary[]
+  auditLogs        AuditLog[]
+}
+
+model Lead {
+  id                 Int        @id @default(autoincrement())
+  fullName           String
+  phone              String
+  courseId           Int?
+  source             String?
+  status             LeadStatus @default(NEW)
+  nextCallAt         DateTime?
+  note               String?
+  convertedStudentId Int?
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+
+  course Course? @relation(fields: [courseId], references: [id], onDelete: SetNull)
+}
+
+model Student {
+  id         Int           @id @default(autoincrement())
+  fullName   String
+  birthDate  DateTime?     @db.Date
+  phone      String
+  status     StudentStatus @default(ACTIVE)
+  note       String?
+  isArchived Boolean       @default(false)
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  guardians   Guardian[]
+  enrollments Enrollment[]
+  attendances Attendance[]
+  grades      Grade[]
+  payments    Payment[]
+}
+
+model Guardian {
+  id             Int      @id @default(autoincrement())
+  studentId      Int
+  fullName       String
+  phone          String
+  telegramChatId String?
+  createdAt      DateTime @default(now())
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+}
+
+model Course {
+  id             Int      @id @default(autoincrement())
+  name           String   @unique
+  monthlyPrice   Int
+  durationMonths Int      @default(6)
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+
+  leads  Lead[]
+  groups Group[]
+}
+
+model Group {
+  id          Int         @id @default(autoincrement())
+  name        String
+  courseId    Int
+  teacherId   Int
+  startDate   DateTime    @db.Date
+  status      GroupStatus @default(ACTIVE)
+  maxStudents Int         @default(15)
+  createdAt   DateTime    @default(now())
+
+  course        Course         @relation(fields: [courseId], references: [id])
+  teacher       User           @relation(fields: [teacherId], references: [id])
+  scheduleSlots ScheduleSlot[]
+  enrollments   Enrollment[]
+  lessons       Lesson[]
+}
+
+model ScheduleSlot {
+  id        Int    @id @default(autoincrement())
+  groupId   Int
+  dayOfWeek Int    // 1 = Monday ... 7 = Sunday
+  startTime String // "14:00"
+  endTime   String // "15:30"
+
+  group Group @relation(fields: [groupId], references: [id], onDelete: Cascade)
+}
+
+model Holiday {
+  id   Int      @id @default(autoincrement())
+  date DateTime @unique @db.Date
+  name String
+}
+
+model Enrollment {
+  id             Int          @id @default(autoincrement())
+  studentId      Int
+  groupId        Int
+  joinedAt       DateTime     @db.Date
+  leftAt         DateTime?    @db.Date
+  frozenFrom     DateTime?    @db.Date
+  frozenTo       DateTime?    @db.Date
+  discountType   DiscountType @default(NONE)
+  discountValue  Int          @default(0)
+  discountReason String?
+  initialBalance Int          @default(0) // Excel balances.xlsx boshlang'ich qarz (+) yoki avans (-)
+  createdAt      DateTime     @default(now())
+
+  student  Student   @relation(fields: [studentId], references: [id])
+  group    Group     @relation(fields: [groupId], references: [id])
+  invoices Invoice[]
+  payments Payment[]
+}
+
+model Lesson {
+  id            Int          @id @default(autoincrement())
+  groupId       Int
+  date          DateTime     @db.Date
+  startTime     String
+  endTime       String
+  status        LessonStatus @default(SCHEDULED)
+  rescheduledTo DateTime?    @db.Date
+  note          String?
+  createdAt     DateTime     @default(now())
+
+  group       Group        @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  attendances Attendance[]
+  grades      Grade[]
+}
+
+model Attendance {
+  id             Int               @id @default(autoincrement())
+  lessonId       Int
+  studentId      Int
+  status         AttendanceStatus
+  notifiedStatus AttendanceStatus?
+  notifiedAt     DateTime?
+  updatedAt      DateTime          @updatedAt
+
+  lesson  Lesson  @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([lessonId, studentId])
+}
+
+model Grade {
+  id            Int     @id @default(autoincrement())
+  lessonId      Int
+  studentId     Int
+  homeworkScore Int?
+  testScore     Int?
+  note          String?
+
+  lesson  Lesson  @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([lessonId, studentId])
+}
+
+model Invoice {
+  id           Int      @id @default(autoincrement())
+  enrollmentId Int
+  period       String   // "YYYY-MM"
+  amount       Int
+  dueDate      DateTime @db.Date
+  note         String?
+  createdAt    DateTime @default(now())
+
+  enrollment  Enrollment          @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  allocations PaymentAllocation[]
+
+  @@unique([enrollmentId, period])
+}
+
+model Payment {
+  id           Int           @id @default(autoincrement())
+  studentId    Int
+  enrollmentId Int?
+  amount       Int
+  method       PaymentMethod
+  accountId    Int
+  period       String?
+  isHistorical Boolean       @default(false)
+  paidAt       DateTime      @default(now())
+  receivedById Int
+  voidedAt     DateTime?
+  voidedById   Int?
+  voidReason   String?
+  note         String?
+  createdAt    DateTime      @default(now())
+
+  student     Student             @relation(fields: [studentId], references: [id])
+  enrollment  Enrollment?         @relation(fields: [enrollmentId], references: [id])
+  account     Account             @relation(fields: [accountId], references: [id])
+  receivedBy  User                @relation("PaymentReceiver", fields: [receivedById], references: [id])
+  voidedBy    User?               @relation("PaymentVoider", fields: [voidedById], references: [id])
+  allocations PaymentAllocation[]
+}
+
+model PaymentAllocation {
+  id        Int @id @default(autoincrement())
+  paymentId Int
+  invoiceId Int
+  amount    Int
+
+  payment Payment @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+}
+
+model Account {
+  id             Int         @id @default(autoincrement())
+  name           String      @unique
+  type           AccountType
+  initialBalance Int         @default(0)
+  isActive       Boolean     @default(true)
+  createdAt      DateTime    @default(now())
+
+  payments         Payment[]
+  transactionsFrom Transaction[] @relation("TxFromAccount")
+  transactionsTo   Transaction[] @relation("TxToAccount")
+  cashClosings     CashClosing[]
+}
+
+model ExpenseCategory {
+  id   Int    @id @default(autoincrement())
+  name String @unique
+
+  transactions Transaction[]
+}
+
+model Transaction {
+  id          Int             @id @default(autoincrement())
+  accountId   Int
+  toAccountId Int?
+  categoryId  Int?
+  type        TransactionType
+  amount      Int
+  date        DateTime        @default(now())
+  note        String?
+  createdById Int
+  createdAt   DateTime        @default(now())
+
+  account   Account          @relation("TxFromAccount", fields: [accountId], references: [id])
+  toAccount Account?         @relation("TxToAccount", fields: [toAccountId], references: [id])
+  category  ExpenseCategory? @relation(fields: [categoryId], references: [id])
+  createdBy User             @relation(fields: [createdById], references: [id])
+}
+
+model CashClosing {
+  id             Int      @id @default(autoincrement())
+  date           DateTime @db.Date
+  accountId      Int
+  expectedAmount Int
+  actualAmount   Int
+  note           String?
+  closedById     Int
+  createdAt      DateTime @default(now())
+
+  account  Account @relation(fields: [accountId], references: [id])
+  closedBy User    @relation(fields: [closedById], references: [id])
+
+  @@unique([date, accountId])
+}
+
+model Salary {
+  id            Int          @id @default(autoincrement())
+  teacherId     Int
+  period        String       // "YYYY-MM"
+  amount        Int
+  advanceAmount Int          @default(0)
+  paidAmount    Int          @default(0)
+  status        SalaryStatus @default(PENDING)
+  note          String?
+  paidAt        DateTime?
+  createdAt     DateTime     @default(now())
+
+  teacher User @relation(fields: [teacherId], references: [id])
+
+  @@unique([teacherId, period])
+}
+
+model Notification {
+  id             Int                 @id @default(autoincrement())
+  recipientName  String
+  recipientPhone String
+  telegramChatId String?
+  channel        NotificationChannel
+  type           NotificationType
+  text           String
+  status         NotificationStatus  @default(PENDING)
+  error          String?
+  attempts       Int                 @default(0)
+  sentAt         DateTime?
+  createdAt      DateTime            @default(now())
+}
+
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  userId    Int?
+  action    String
+  entity    String
+  entityId  Int?
+  oldValue  Json?
+  newValue  Json?
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+}
+
+model Setting {
+  key   String @id
+  value String
+}

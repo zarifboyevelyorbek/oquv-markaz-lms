@@ -1,0 +1,14 @@
+{
+  "name": "oquv-markaz-lms",
+  "version": "1.0.0",
+  "private": true,
+  "description": "O'quv markaz boshqaruv tizimi",
+  "scripts": {
+    "dev": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build": "npm --prefix backend run build && npm --prefix frontend run build",
+    "migrate": "cd backend && npx prisma migrate dev --name init",
+    "seed": "npm --prefix backend run seed",
+    "test": "npm --prefix backend test"
+  }
+}
