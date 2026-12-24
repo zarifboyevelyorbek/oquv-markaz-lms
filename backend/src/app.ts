@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import compression from "compression";
 import cors from "cors";
 import express from "express";
 import { errorHandler } from "./middleware/errorHandler";
@@ -21,6 +22,7 @@ import { usersRouter } from "./modules/users/users.routes";
 
 export function createApp() {
   const app = express();
+  app.use(compression());
   app.use(cors());
   app.use(express.json());
 
