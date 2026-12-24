@@ -50,11 +50,11 @@ export function Layout() {
         <div className="glass flex items-center justify-between px-3 py-2">
           <div className="flex items-center gap-2.5 pl-1 min-w-0">
             <span className="flex size-8 flex-shrink-0 items-center justify-center rounded-xl bg-[var(--color-accent)] font-display text-base font-bold text-white shadow-sm">
-              O
+              E
             </span>
             <div className="min-w-0">
               <div className="font-display text-base font-bold tracking-tight text-ink truncate">
-                O'quv Markaz
+                EduCore
               </div>
               <div className="text-[11px] text-[var(--color-accent)] font-medium truncate">
                 {ROLE_UZ[user.role]}
@@ -124,13 +124,13 @@ export function Layout() {
       <aside className="no-print hidden md:flex md:sticky md:top-3 md:h-[calc(100vh-1.5rem)] w-64 m-3 mr-0 glass flex-shrink-0 flex-col">
         <div className="p-4 border-b border-[var(--color-line)] flex items-center gap-2.5">
           <span className="flex size-9 items-center justify-center rounded-xl bg-[var(--color-accent)] font-display text-lg font-bold text-white shadow-sm">
-            O
+            E
           </span>
           <div>
             <div className="font-display text-base font-bold tracking-tight text-ink leading-tight">
-              O'quv Markaz
+              EduCore
             </div>
-            <div className="text-xs text-ink-soft">Boshqaruv tizimi</div>
+            <div className="text-xs text-ink-soft">Ta'lim boshqaruv tizimi</div>
           </div>
         </div>
 

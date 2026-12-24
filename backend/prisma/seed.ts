@@ -92,7 +92,7 @@ async function main() {
 
   // 3. Settings
   const defaultSettings: Record<string, string> = {
-    center_name: "Bilim O'quv Markazi",
+    center_name: "EduCore",
     payment_due_day: "10",
     msg_attendance_present: "{F.I.Sh.} {sana} kuni o'quv mashg'ulotlariga keldi.",
     msg_attendance_late: "{F.I.Sh.} {sana} kuni o'quv mashg'ulotlariga kechikib keldi.",

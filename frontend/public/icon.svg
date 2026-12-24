@@ -6,5 +6,5 @@
     </linearGradient>
   </defs>
   <rect width="128" height="128" rx="32" fill="url(#g)"/>
-  <text x="64" y="84" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="800" font-size="68" fill="#ffffff">O</text>
+  <text x="64" y="84" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="800" font-size="68" fill="#ffffff">E</text>
 </svg>

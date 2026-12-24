@@ -1,6 +1,6 @@
 {
-  "name": "O'quv Markaz LMS",
-  "short_name": "O'quv Markaz",
+  "name": "EduCore",
+  "short_name": "EduCore",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#e3e8f7",

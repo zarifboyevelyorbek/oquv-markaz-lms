@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from "@capacitor/cli";
 
 const config: CapacitorConfig = {
-  appId: "uz.oquvmarkaz.lms",
-  appName: "O'quv Markaz",
+  appId: "uz.educore.lms",
+  appName: "EduCore",
   webDir: "dist",
   server: {
     // Render'ga deploy qilingandan keyin URL'ni shu yerga qo'yishingiz mumkin,

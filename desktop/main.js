@@ -18,7 +18,7 @@ function isInternalUrl(url) {
 function buildMenu() {
   const template = [
     {
-      label: "O'quv Markaz",
+      label: "EduCore",
       submenu: [
         {
           label: "Sahifani yangilash",
@@ -68,7 +68,7 @@ function createWindow() {
     height: 820,
     minWidth: 960,
     minHeight: 640,
-    title: "O'quv Markaz LMS",
+    title: "EduCore",
     backgroundColor: "#e3e8f7",
     icon: path.join(__dirname, "assets", "icon.png"),
     autoHideMenuBar: process.platform !== "darwin",

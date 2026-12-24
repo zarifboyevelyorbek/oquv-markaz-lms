@@ -33,10 +33,10 @@ export function LoginPage() {
       >
         <div className="text-center space-y-1">
           <div className="mx-auto flex size-11 items-center justify-center rounded-2xl bg-[var(--color-accent)] font-display text-xl font-bold text-white shadow-md">
-            O
+            E
           </div>
           <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-ink pt-1">
-            O'quv Markaz
+            EduCore
           </h1>
           <p className="text-sm text-ink-soft">Tizimga kirish</p>
         </div>

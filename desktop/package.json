@@ -15,8 +15,8 @@
     "electron-builder": "^25.1.8"
   },
   "build": {
-    "appId": "uz.oquvmarkaz.desktop",
-    "productName": "Oquv Markaz",
+    "appId": "uz.educore.desktop",
+    "productName": "EduCore",
     "directories": {
       "output": "dist"
     },
