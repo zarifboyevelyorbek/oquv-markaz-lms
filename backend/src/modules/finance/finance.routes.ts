@@ -23,26 +23,28 @@ financeRouter.get("/accounts", requireRole(Role.DIRECTOR, Role.ADMIN), async (re
 
     const enriched = await Promise.all(
       accounts.map(async (acc) => {
-        const paymentsSum = await prisma.payment.aggregate({
-          where: { accountId: acc.id, voidedAt: null, isHistorical: false },
-          _sum: { amount: true },
-        });
-        const incomeTx = await prisma.transaction.aggregate({
-          where: { accountId: acc.id, type: TransactionType.INCOME },
-          _sum: { amount: true },
-        });
-        const expenseTx = await prisma.transaction.aggregate({
-          where: { accountId: acc.id, type: TransactionType.EXPENSE },
-          _sum: { amount: true },
-        });
-        const transferOut = await prisma.transaction.aggregate({
-          where: { accountId: acc.id, type: TransactionType.TRANSFER },
-          _sum: { amount: true },
-        });
-        const transferIn = await prisma.transaction.aggregate({
-          where: { toAccountId: acc.id, type: TransactionType.TRANSFER },
-          _sum: { amount: true },
-        });
+        const [paymentsSum, incomeTx, expenseTx, transferOut, transferIn] = await Promise.all([
+          prisma.payment.aggregate({
+            where: { accountId: acc.id, voidedAt: null, isHistorical: false },
+            _sum: { amount: true },
+          }),
+          prisma.transaction.aggregate({
+            where: { accountId: acc.id, type: TransactionType.INCOME },
+            _sum: { amount: true },
+          }),
+          prisma.transaction.aggregate({
+            where: { accountId: acc.id, type: TransactionType.EXPENSE },
+            _sum: { amount: true },
+          }),
+          prisma.transaction.aggregate({
+            where: { accountId: acc.id, type: TransactionType.TRANSFER },
+            _sum: { amount: true },
+          }),
+          prisma.transaction.aggregate({
+            where: { toAccountId: acc.id, type: TransactionType.TRANSFER },
+            _sum: { amount: true },
+          }),
+        ]);
 
         const balance =
           acc.initialBalance +

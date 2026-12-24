@@ -45,40 +45,44 @@ reportsRouter.get("/dashboard", async (req, res, next) => {
       });
     }
 
-    const todayPayments = await prisma.payment.aggregate({
-      where: { voidedAt: null, isHistorical: false, paidAt: { gte: todayStart, lte: todayEnd } },
-      _sum: { amount: true },
-    });
+    const [
+      todayPayments,
+      todayAbsentCount,
+      activeStudentsCount,
+      newStudentsThisMonth,
+      leftStudentsThisMonth,
+      totalLeads,
+      enrolledLeads,
+      groups,
+      students,
+    ] = await Promise.all([
+      prisma.payment.aggregate({
+        where: { voidedAt: null, isHistorical: false, paidAt: { gte: todayStart, lte: todayEnd } },
+        _sum: { amount: true },
+      }),
+      prisma.attendance.count({
+        where: { status: AttendanceStatus.ABSENT, lesson: { date: todayStart } },
+      }),
+      prisma.student.count({ where: { isArchived: false, status: "ACTIVE" } }),
+      prisma.student.count({ where: { createdAt: { gte: monthStart, lte: monthEnd } } }),
+      prisma.enrollment.count({ where: { leftAt: { gte: monthStart, lte: monthEnd } } }),
+      prisma.lead.count(),
+      prisma.lead.count({ where: { status: LeadStatus.ENROLLED } }),
+      prisma.group.findMany({
+        where: { status: GroupStatus.ACTIVE },
+        include: { _count: { select: { enrollments: { where: { leftAt: null } } } } },
+      }),
+      prisma.student.findMany({
+        where: { isArchived: false },
+        include: {
+          enrollments: { include: { invoices: true } },
+          payments: { where: { voidedAt: null, isHistorical: false } },
+        },
+      }),
+    ]);
 
-    const todayAbsentCount = await prisma.attendance.count({
-      where: {
-        status: AttendanceStatus.ABSENT,
-        lesson: { date: todayStart },
-      },
-    });
-
-    const activeStudentsCount = await prisma.student.count({
-      where: { isArchived: false, status: "ACTIVE" },
-    });
-
-    const newStudentsThisMonth = await prisma.student.count({
-      where: { createdAt: { gte: monthStart, lte: monthEnd } },
-    });
-
-    const leftStudentsThisMonth = await prisma.enrollment.count({
-      where: { leftAt: { gte: monthStart, lte: monthEnd } },
-    });
-
-    const totalLeads = await prisma.lead.count();
-    const enrolledLeads = await prisma.lead.count({ where: { status: LeadStatus.ENROLLED } });
     const leadConversionRate = totalLeads > 0 ? Math.round((enrolledLeads / totalLeads) * 100) : 0;
 
-    const groups = await prisma.group.findMany({
-      where: { status: GroupStatus.ACTIVE },
-      include: {
-        _count: { select: { enrollments: { where: { leftAt: null } } } },
-      },
-    });
     const groupFillRates = groups.map((g) => ({
       id: g.id,
       name: g.name,
@@ -86,14 +90,6 @@ reportsRouter.get("/dashboard", async (req, res, next) => {
       max: g.maxStudents,
       percent: g.maxStudents > 0 ? Math.round((g._count.enrollments / g.maxStudents) * 100) : 0,
     }));
-
-    const students = await prisma.student.findMany({
-      where: { isArchived: false },
-      include: {
-        enrollments: { include: { invoices: true } },
-        payments: { where: { voidedAt: null, isHistorical: false } },
-      },
-    });
 
     let debtorsCount = 0;
     let totalDebt = 0;

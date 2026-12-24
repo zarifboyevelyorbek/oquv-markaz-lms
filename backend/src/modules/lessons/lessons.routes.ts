@@ -58,17 +58,31 @@ export async function generateLessonsForRange(from: Date, to: Date) {
   const start = toDateOnly(from);
   const end = toDateOnly(to);
 
-  const holidays = await prisma.holiday.findMany({
-    where: { date: { gte: start, lte: end } },
-  });
+  const [holidays, groups, existingLessons] = await Promise.all([
+    prisma.holiday.findMany({ where: { date: { gte: start, lte: end } } }),
+    prisma.group.findMany({
+      where: { status: GroupStatus.ACTIVE },
+      include: { scheduleSlots: true },
+    }),
+    prisma.lesson.findMany({
+      where: { date: { gte: start, lte: end } },
+      select: { groupId: true, date: true, startTime: true },
+    }),
+  ]);
+
   const holidaySet = new Set(holidays.map((h) => h.date.toISOString().slice(0, 10)));
+  const existingSet = new Set(
+    existingLessons.map((l) => `${l.groupId}|${l.date.toISOString().slice(0, 10)}|${l.startTime}`)
+  );
 
-  const groups = await prisma.group.findMany({
-    where: { status: GroupStatus.ACTIVE },
-    include: { scheduleSlots: true },
-  });
+  const toCreate: {
+    groupId: number;
+    date: Date;
+    startTime: string;
+    endTime: string;
+    status: LessonStatus;
+  }[] = [];
 
-  let createdCount = 0;
   for (let cur = new Date(start); cur <= end; cur.setUTCDate(cur.getUTCDate() + 1)) {
     const iso = cur.toISOString().slice(0, 10);
     if (holidaySet.has(iso)) continue;
@@ -76,31 +90,27 @@ export async function generateLessonsForRange(from: Date, to: Date) {
 
     for (const g of groups) {
       if (toDateOnly(g.startDate) > cur) continue;
-      const matchingSlots = g.scheduleSlots.filter((s) => s.dayOfWeek === weekday);
-      for (const slot of matchingSlots) {
-        const exists = await prisma.lesson.findFirst({
-          where: {
+      for (const slot of g.scheduleSlots) {
+        if (slot.dayOfWeek !== weekday) continue;
+        const key = `${g.id}|${iso}|${slot.startTime}`;
+        if (!existingSet.has(key)) {
+          existingSet.add(key);
+          toCreate.push({
             groupId: g.id,
             date: new Date(cur),
             startTime: slot.startTime,
-          },
-        });
-        if (!exists) {
-          await prisma.lesson.create({
-            data: {
-              groupId: g.id,
-              date: new Date(cur),
-              startTime: slot.startTime,
-              endTime: slot.endTime,
-              status: LessonStatus.SCHEDULED,
-            },
+            endTime: slot.endTime,
+            status: LessonStatus.SCHEDULED,
           });
-          createdCount++;
         }
       }
     }
   }
-  return createdCount;
+
+  if (toCreate.length > 0) {
+    await prisma.lesson.createMany({ data: toCreate });
+  }
+  return toCreate.length;
 }
 
 lessonsRouter.get("/holidays", async (_req, res, next) => {

@@ -6,7 +6,7 @@ import { logAudit } from "../../lib/audit";
 import { HttpError } from "../../lib/httpError";
 import { normalizePhone } from "../../lib/phone";
 import { prisma } from "../../lib/prisma";
-import { requireAuth, requireRole } from "../../middleware/auth";
+import { clearAuthCache, requireAuth, requireRole } from "../../middleware/auth";
 
 export const usersRouter = Router();
 
@@ -169,6 +169,7 @@ usersRouter.patch("/:id", requireRole(Role.DIRECTOR), async (req, res, next) => 
       newValue: updated,
     });
 
+    clearAuthCache(id);
     res.json(updated);
   } catch (err) {
     next(err);
