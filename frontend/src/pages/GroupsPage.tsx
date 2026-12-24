@@ -144,7 +144,7 @@ export function GroupsPage() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <form onSubmit={createCourse} className="glass-card p-4 space-y-3">
             <h2 className="font-semibold">Yangi kurs</h2>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-col sm:flex-row gap-2">
               <input
                 required
                 placeholder="Kurs nomi"
@@ -160,7 +160,7 @@ export function GroupsPage() {
                 onChange={(e) => setCPrice(e.target.value)}
                 className="w-full sm:w-40 px-3 py-2 glass-input text-sm"
               />
-              <button className="px-4 py-2 bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-xl shadow-sm text-sm">
+              <button className="btn btn-primary w-full sm:w-auto">
                 Qo'shish
               </button>
             </div>
@@ -176,7 +176,7 @@ export function GroupsPage() {
           <form onSubmit={createGroup} className="glass-card p-4 space-y-3">
             <h2 className="font-semibold">Yangi guruh</h2>
             {error && <div className="text-xs text-red-600 bg-red-50 p-2 rounded">{error}</div>}
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <input
                 required
                 placeholder="Guruh nomi (ENG-102)"
@@ -210,40 +210,40 @@ export function GroupsPage() {
                   </option>
                 ))}
               </select>
-              <div className="flex gap-1 items-center">
+              <div className="grid grid-cols-[1fr_auto_1fr] gap-1.5 items-center">
                 <input
                   type="time"
                   value={gStart}
                   onChange={(e) => setGStart(e.target.value)}
-                  className="px-2 py-2 border rounded-lg text-sm w-full"
+                  className="px-2 py-2 glass-input text-sm w-full min-w-0"
                 />
-                <span>–</span>
+                <span className="text-ink-soft">–</span>
                 <input
                   type="time"
                   value={gEnd}
                   onChange={(e) => setGEnd(e.target.value)}
-                  className="px-2 py-2 border rounded-lg text-sm w-full"
+                  className="px-2 py-2 glass-input text-sm w-full min-w-0"
                 />
               </div>
             </div>
-            <div className="flex items-center justify-between">
-              <div className="flex gap-1">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div className="flex flex-wrap gap-1.5">
                 {[1, 2, 3, 4, 5, 6].map((d) => (
                   <button
                     type="button"
                     key={d}
                     onClick={() => toggleDay(d)}
-                    className={`px-2 py-1 rounded text-xs ${
+                    className={`px-2.5 py-1.5 rounded-lg text-xs font-medium ${
                       gDays.includes(d)
-                        ? "bg-indigo-600 text-white"
-                        : "bg-slate-100 text-slate-700"
+                        ? "bg-[var(--color-accent)] text-white"
+                        : "bg-white/70 text-slate-700 border border-[var(--color-line)]"
                     }`}
                   >
                     {DAYS[d]}
                   </button>
                 ))}
               </div>
-              <button className="px-4 py-2 bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-xl shadow-sm text-sm">
+              <button className="btn btn-primary w-full sm:w-auto">
                 + Guruh yaratish
               </button>
             </div>

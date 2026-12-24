@@ -5,11 +5,12 @@ const config: CapacitorConfig = {
   appName: "EduCore",
   webDir: "dist",
   server: {
-    // Render'ga deploy qilingandan keyin URL'ni shu yerga qo'yishingiz mumkin,
-    // yoki ilova ichidagi offline/bundled dist orqali ishlaydi:
     url: process.env.CAP_SERVER_URL || undefined,
     cleartext: true,
     androidScheme: "https",
+  },
+  android: {
+    adjustMarginsForEdgeToEdge: "auto",
   },
 };
 

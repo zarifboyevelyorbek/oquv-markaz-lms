@@ -6,17 +6,18 @@ import AppDownloadsCard from "./AppDownloadsCard";
 interface NavItem {
   to: string;
   label: string;
+  shortLabel?: string;
   icon: string;
   roles: Role[];
   mobile?: boolean;
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { to: "/", label: "Bosh sahifa", icon: "🏠", roles: ["DIRECTOR", "ADMIN", "TEACHER"], mobile: true },
-  { to: "/attendance", label: "Davomat", icon: "✅", roles: ["DIRECTOR", "ADMIN", "TEACHER"], mobile: true },
-  { to: "/schedule", label: "Jadval", icon: "📅", roles: ["DIRECTOR", "ADMIN", "TEACHER"], mobile: true },
+  { to: "/", label: "Bosh sahifa", shortLabel: "Asosiy", icon: "🏠", roles: ["DIRECTOR", "ADMIN", "TEACHER"], mobile: true },
+  { to: "/attendance", label: "Davomat", shortLabel: "Davomat", icon: "✅", roles: ["DIRECTOR", "ADMIN", "TEACHER"], mobile: true },
+  { to: "/schedule", label: "Jadval", shortLabel: "Jadval", icon: "📅", roles: ["DIRECTOR", "ADMIN", "TEACHER"], mobile: true },
   { to: "/groups", label: "Guruhlar", icon: "📚", roles: ["DIRECTOR", "ADMIN", "TEACHER"] },
-  { to: "/students", label: "O'quvchilar", icon: "🎓", roles: ["DIRECTOR", "ADMIN", "TEACHER"], mobile: true },
+  { to: "/students", label: "O'quvchilar", shortLabel: "O'quvchi", icon: "🎓", roles: ["DIRECTOR", "ADMIN", "TEACHER"], mobile: true },
   { to: "/leads", label: "Lidlar", icon: "🧲", roles: ["DIRECTOR", "ADMIN"] },
   { to: "/payments", label: "To'lovlar", icon: "💳", roles: ["DIRECTOR", "ADMIN"] },
   { to: "/debtors", label: "Qarzdorlar", icon: "⚠️", roles: ["DIRECTOR", "ADMIN"] },
@@ -45,8 +46,8 @@ export function Layout() {
 
   return (
     <div className="min-h-screen flex flex-col md:flex-row">
-      {/* Mobile Header */}
-      <header className="no-print sticky top-0 z-30 px-3 pt-[calc(0.625rem+env(safe-area-inset-top))] md:hidden">
+      {/* Mobile Header (non-sticky so content never hides behind it, with Android status bar safe-area) */}
+      <header className="no-print px-3 pt-[calc(0.75rem+env(safe-area-inset-top))] md:hidden">
         <div className="glass flex items-center justify-between px-3 py-2">
           <div className="flex items-center gap-2.5 pl-1 min-w-0">
             <span className="flex size-8 flex-shrink-0 items-center justify-center rounded-xl bg-[var(--color-accent)] font-display text-base font-bold text-white shadow-sm">
@@ -181,7 +182,7 @@ export function Layout() {
             to={l.to}
             end={l.to === "/"}
             className={({ isActive }) =>
-              `flex min-h-[3.125rem] flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[11px] leading-tight transition-transform active:scale-95 ${
+              `flex min-h-[3.125rem] flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[10px] leading-tight transition-transform active:scale-95 ${
                 isActive
                   ? "bg-white/90 font-semibold text-[var(--color-accent)] shadow-sm"
                   : "font-medium text-ink-soft"
@@ -189,15 +190,15 @@ export function Layout() {
             }
           >
             <span className="text-base leading-none">{l.icon}</span>
-            <span className="truncate max-w-full px-0.5">{l.label}</span>
+            <span className="truncate max-w-full px-0.5">{l.shortLabel || l.label}</span>
           </NavLink>
         ))}
         <button
           onClick={() => setMobileOpen(true)}
-          className="flex min-h-[3.125rem] flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[11px] leading-tight font-medium text-ink-soft active:scale-95"
+          className="flex min-h-[3.125rem] flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[10px] leading-tight font-medium text-ink-soft active:scale-95"
         >
           <span className="text-base leading-none">☰</span>
-          <span>Barchasi</span>
+          <span>Menyu</span>
         </button>
       </nav>
     </div>
