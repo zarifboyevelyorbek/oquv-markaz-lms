@@ -125,12 +125,16 @@ export function StudentProfilePage() {
             <p className="text-sm text-slate-500">Kiritilmagan</p>
           ) : (
             student.guardians.map((g, idx) => (
-              <div key={idx} className="text-sm">
-                {g.fullName} — {g.phone}{" "}
+              <div key={idx} className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                <span>{g.phone}</span>
                 {g.telegramChatId ? (
-                  <span className="text-xs text-emerald-600">(Telegram ulangan)</span>
+                  <span className="inline-flex items-center rounded-full bg-[var(--color-ok-wash)] px-2.5 py-0.5 text-xs font-semibold text-[var(--color-ok-ink)]">
+                    ● Active (Telegram botga ulangan)
+                  </span>
                 ) : (
-                  <span className="text-xs text-slate-400">(Telegram ulanmagan)</span>
+                  <span className="inline-flex items-center rounded-full bg-[var(--color-miss-wash)] px-2.5 py-0.5 text-xs font-semibold text-[var(--color-miss-ink)]">
+                    ○ Azo bo'lmagan
+                  </span>
                 )}
               </div>
             ))

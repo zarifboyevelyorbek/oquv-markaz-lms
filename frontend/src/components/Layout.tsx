@@ -46,7 +46,7 @@ export function Layout() {
   return (
     <div className="min-h-screen flex flex-col md:flex-row">
       {/* Mobile Header */}
-      <header className="no-print sticky top-2.5 z-30 mx-3 mt-2.5 md:hidden">
+      <header className="no-print sticky top-0 z-30 px-3 pt-[calc(0.625rem+env(safe-area-inset-top))] md:hidden">
         <div className="glass flex items-center justify-between px-3 py-2">
           <div className="flex items-center gap-2.5 pl-1 min-w-0">
             <span className="flex size-8 flex-shrink-0 items-center justify-center rounded-xl bg-[var(--color-accent)] font-display text-base font-bold text-white shadow-sm">

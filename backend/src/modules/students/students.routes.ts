@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { z } from "zod";
+import { sendTelegramText } from "../../bot/telegram";
 import { Role, StudentStatus } from "../../generated/prisma/client";
 import { logAudit } from "../../lib/audit";
 import { HttpError } from "../../lib/httpError";
@@ -265,7 +266,14 @@ studentsRouter.post("/", requireRole(Role.DIRECTOR, Role.ADMIN), async (req, res
       newValue: created,
     });
 
-    res.status(201).json(created);
+    if (existingChatId) {
+      sendTelegramText(
+        existingChatId,
+        `✅ Farzandingiz ${created.fullName} ro'yxatdan o'tdi! Endi davomat va to'lov xabarlari shu yerga keladi.`
+      ).catch(() => {});
+    }
+
+    res.status(201).json({ ...created, telegramActive: Boolean(existingChatId) });
   } catch (err) {
     next(err);
   }
